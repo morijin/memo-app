@@ -1,9 +1,10 @@
 import { Memo } from '@/types/memo'
 import { localStorageUtils } from './localStorage'
+import { supabaseUtils } from './supabaseUtils'
 
 export const sampleMemos: Memo[] = [
   {
-    id: '1',
+    id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
     title: '프로젝트 회의 준비',
     content:
       '다음 주 월요일 오전 10시 프로젝트 킥오프 미팅을 위한 준비사항:\n\n- 프로젝트 범위 정의서 작성\n- 팀원별 역할 분담\n- 일정 계획 수립\n- 필요한 리소스 정리',
@@ -13,7 +14,7 @@ export const sampleMemos: Memo[] = [
     updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: '2',
+    id: 'b2c3d4e5-f6g7-8901-bcde-f21234567891',
     title: 'React 18 새로운 기능 학습',
     content:
       'React 18에서 새로 추가된 기능들을 학습해야 함:\n\n1. Concurrent Features\n2. Automatic Batching\n3. Suspense 개선사항\n4. useId Hook\n5. useDeferredValue Hook\n\n이번 주말에 공식 문서를 읽고 간단한 예제를 만들어보자.',
@@ -23,7 +24,7 @@ export const sampleMemos: Memo[] = [
     updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1일 전
   },
   {
-    id: '3',
+    id: 'c3d4e5f6-g7h8-9012-cdef-321234567892',
     title: '새로운 앱 아이디어: 습관 트래커',
     content:
       '매일 실천하고 싶은 습관들을 관리할 수 있는 앱:\n\n핵심 기능:\n- 습관 등록 및 관리\n- 일일 체크인\n- 진행 상황 시각화\n- 목표 달성 알림\n- 통계 분석\n\n기술 스택: React Native + Supabase\n출시 목표: 3개월 후',
@@ -33,7 +34,7 @@ export const sampleMemos: Memo[] = [
     updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3일 전
   },
   {
-    id: '4',
+    id: 'd4e5f6g7-h8i9-0123-defg-421234567893',
     title: '주말 여행 계획',
     content:
       '이번 주말 제주도 여행 계획:\n\n토요일:\n- 오전: 한라산 등반\n- 오후: 성산일출봉 관광\n- 저녁: 흑돼지 맛집 방문\n\n일요일:\n- 오전: 우도 관광\n- 오후: 쇼핑 및 기념품 구매\n- 저녁: 공항 이동\n\n준비물: 등산화, 카메라, 선크림',
@@ -43,7 +44,7 @@ export const sampleMemos: Memo[] = [
     updatedAt: new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString(), // 8일 전
   },
   {
-    id: '5',
+    id: 'e5f6g7h8-i9j0-1234-efgh-521234567894',
     title: '독서 목록',
     content:
       '올해 읽고 싶은 책들:\n\n개발 관련:\n- 클린 코드 (로버트 C. 마틴)\n- 리팩토링 2판 (마틴 파울러)\n- 시스템 디자인 인터뷰 (알렉스 쉬)\n\n자기계발:\n- 아토믹 해빗 (제임스 클리어)\n- 데일 카네기 인간관계론\n\n소설:\n- 82년생 김지영 (조남주)\n- 미드나잇 라이브러리 (매트 헤이그)',
@@ -53,7 +54,7 @@ export const sampleMemos: Memo[] = [
     updatedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
   },
   {
-    id: '6',
+    id: 'f6g7h8i9-j0k1-2345-fghi-621234567895',
     title: '성능 최적화 아이디어',
     content:
       '웹 애플리케이션 성능 최적화 방법들:\n\n프론트엔드:\n- 이미지 최적화 (WebP, lazy loading)\n- 코드 스플리팅\n- 번들 크기 최적화\n- 캐싱 전략\n\n백엔드:\n- 데이터베이스 쿼리 최적화\n- CDN 활용\n- 서버 사이드 렌더링\n- API 응답 캐싱\n\n모니터링:\n- Core Web Vitals 측정\n- 성능 예산 설정',
@@ -65,22 +66,51 @@ export const sampleMemos: Memo[] = [
 ]
 
 export const seedSampleData = () => {
-  // 기존 데이터가 없을 때만 샘플 데이터 추가
+  // 기존 데이터가 없을 때만 샘플 데이터 추가 (로컬 스토리지용)
   const existingMemos = localStorageUtils.getMemos()
   if (existingMemos.length === 0) {
     localStorageUtils.saveMemos(sampleMemos)
-    console.log('Sample data seeded successfully!')
+    console.log('Sample data seeded successfully to localStorage!')
     return true
   }
   return false
 }
 
-export const clearAllData = () => {
-  localStorageUtils.clearMemos()
-  console.log('All data cleared!')
+export const seedSampleDataToSupabase = async () => {
+  // Supabase에 샘플 데이터 시딩
+  try {
+    const existingMemos = await supabaseUtils.getMemos()
+    if (existingMemos.length === 0) {
+      await supabaseUtils.migrateFromLocalStorage(sampleMemos)
+      console.log('Sample data seeded successfully to Supabase!')
+      return true
+    }
+    return false
+  } catch (error) {
+    console.error('Failed to seed sample data to Supabase:', error)
+    return false
+  }
 }
 
-export const resetToSampleData = () => {
-  localStorageUtils.saveMemos(sampleMemos)
-  console.log('Data reset to sample data!')
+export const clearAllData = async () => {
+  // 로컬 스토리지와 Supabase 모두 정리
+  try {
+    localStorageUtils.clearMemos()
+    await supabaseUtils.clearMemos()
+    console.log('All data cleared from both localStorage and Supabase!')
+  } catch (error) {
+    console.error('Failed to clear all data:', error)
+  }
+}
+
+export const resetToSampleData = async () => {
+  // 로컬 스토리지와 Supabase를 샘플 데이터로 리셋
+  try {
+    await clearAllData()
+    localStorageUtils.saveMemos(sampleMemos)
+    await supabaseUtils.migrateFromLocalStorage(sampleMemos)
+    console.log('Data reset to sample data in both localStorage and Supabase!')
+  } catch (error) {
+    console.error('Failed to reset to sample data:', error)
+  }
 }
